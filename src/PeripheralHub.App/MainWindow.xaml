@@ -4,6 +4,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:pages="clr-namespace:PeripheralHub.App.Pages"
                  Title="PeripheralHub" Width="1180" Height="800" MinWidth="960" MinHeight="620"
+                 Icon="pack://application:,,,/Assets/PeripheralHub.ico"
                  WindowStartupLocation="CenterScreen"
                  ExtendsContentIntoTitleBar="True"
                  WindowBackdropType="Mica"
@@ -16,7 +17,7 @@
 
         <ui:TitleBar Grid.Row="0" Title="PeripheralHub">
             <ui:TitleBar.Icon>
-                <ui:SymbolIcon Symbol="Keyboard24" />
+                <ui:ImageIcon Source="pack://application:,,,/Assets/PeripheralHub.png" Width="16" Height="16" />
             </ui:TitleBar.Icon>
         </ui:TitleBar>
 

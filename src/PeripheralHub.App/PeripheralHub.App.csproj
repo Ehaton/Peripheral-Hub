@@ -11,7 +11,14 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>PeripheralHub</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Regenerate with tools\make-icon.ps1 -->
+    <ApplicationIcon>Assets\PeripheralHub.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\PeripheralHub.ico" />
+    <Resource Include="Assets\PeripheralHub.png" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\PeripheralHub.Core\PeripheralHub.Core.csproj" />
