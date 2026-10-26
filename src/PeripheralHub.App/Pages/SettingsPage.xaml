@@ -1,0 +1,52 @@
+<Page x:Class="PeripheralHub.App.Pages.SettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Title="Settings">
+    <StackPanel Margin="40,12,40,40">
+        <TextBlock Text="Settings" Style="{StaticResource PageTitle}" />
+        <TextBlock Text="How PeripheralHub runs on this PC." Style="{StaticResource PageSubtitle}" />
+
+        <ui:CardControl Margin="0,0,0,4">
+            <ui:CardControl.Icon><ui:SymbolIcon Symbol="Power24" /></ui:CardControl.Icon>
+            <ui:CardControl.Header>
+                <StackPanel>
+                    <TextBlock Text="Start with Windows" Style="{StaticResource CardTitle}" />
+                    <TextBlock Text="Open in the tray when you sign in, so the battery level is always there" Style="{StaticResource Caption}" />
+                </StackPanel>
+            </ui:CardControl.Header>
+            <ui:ToggleSwitch IsChecked="{Binding StartWithWindows}" />
+        </ui:CardControl>
+
+        <ui:CardControl Margin="0,0,0,4">
+            <ui:CardControl.Icon><ui:SymbolIcon Symbol="BatteryWarning24" /></ui:CardControl.Icon>
+            <ui:CardControl.Header>
+                <StackPanel>
+                    <TextBlock Text="Low battery alert" Style="{StaticResource CardTitle}" />
+                    <TextBlock Text="Get a notification when the keyboard drops to this level" Style="{StaticResource Caption}" />
+                </StackPanel>
+            </ui:CardControl.Header>
+            <ComboBox Width="120" ItemsSource="{Binding ThresholdOptions}" SelectedItem="{Binding LowBatteryThreshold}" ItemStringFormat="{}{0}%" />
+        </ui:CardControl>
+
+        <ui:CardControl Margin="0,0,0,4">
+            <ui:CardControl.Icon><ui:SymbolIcon Symbol="WeatherMoon24" /></ui:CardControl.Icon>
+            <ui:CardControl.Header>
+                <StackPanel>
+                    <TextBlock Text="App theme" Style="{StaticResource CardTitle}" />
+                    <TextBlock Text="System follows your Windows light or dark mode" Style="{StaticResource Caption}" />
+                </StackPanel>
+            </ui:CardControl.Header>
+            <ComboBox Width="120" ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding Theme}" />
+        </ui:CardControl>
+
+        <TextBlock Text="About" Style="{StaticResource SectionTitle}" />
+        <Border Style="{StaticResource Surface}">
+            <StackPanel>
+                <TextBlock Text="PeripheralHub" Style="{StaticResource CardTitle}" FontWeight="SemiBold" />
+                <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0"
+                           Text="Configures QMK/VIA keyboards over USB and reads battery over Bluetooth. Supported: Womier Q61 V2." />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</Page>

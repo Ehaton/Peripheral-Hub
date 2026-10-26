@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PeripheralHub.App/PeripheralHub.App.csproj" />
+    <Project Path="src/PeripheralHub.Cli/PeripheralHub.Cli.csproj" />
+    <Project Path="src/PeripheralHub.Core/PeripheralHub.Core.csproj" />
+  </Folder>
+</Solution>

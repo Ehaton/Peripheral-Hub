@@ -1,0 +1,126 @@
+<Page x:Class="PeripheralHub.App.Pages.KeymapPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Title="Keymap">
+    <StackPanel Margin="40,12,40,40">
+        <TextBlock Text="Keymap" Style="{StaticResource PageTitle}" />
+        <TextBlock Style="{StaticResource PageSubtitle}"
+                   Text="Pick a key, then choose what it does. Changes are written to the keyboard immediately and work in every connection mode." />
+
+        <ui:InfoBar IsOpen="{Binding IsAvailable, Converter={StaticResource InverseBool}}" IsClosable="False" Severity="Informational"
+                    Margin="0,0,0,16" Title="Connect with USB-C to edit the keymap"
+                    Message="Plug in the cable and switch the keyboard to wired mode." />
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,16" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}">
+            <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" />
+            <TextBlock Text="Reading the keymap from the keyboard…" Margin="12,0,0,0" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+        </StackPanel>
+
+        <StackPanel Visibility="{Binding IsAvailable, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel Margin="0,0,0,12" LastChildFill="False">
+                <ListBox DockPanel.Dock="Left" Style="{StaticResource Segmented}" ItemsSource="{Binding Layers}"
+                         SelectedValuePath="Value" SelectedValue="{Binding SelectedLayer}" DisplayMemberPath="Name" />
+                <ui:Button DockPanel.Dock="Left" Appearance="Transparent" Margin="6,0,0,0" Padding="8" VerticalAlignment="Center"
+                           ToolTip="Rename this layer" Command="{Binding RenameLayerCommand}">
+                    <ui:Button.Icon><ui:SymbolIcon Symbol="Rename24" /></ui:Button.Icon>
+                </ui:Button>
+                <!-- Inline rename: Enter or clicking away saves; clear it to restore the default name -->
+                <ui:TextBox x:Name="LayerNameBox" DockPanel.Dock="Left" Width="200" Margin="6,0,0,0" VerticalAlignment="Center"
+                            PlaceholderText="Layer name" Text="{Binding SelectedLayerName, UpdateSourceTrigger=LostFocus}"
+                            KeyDown="LayerNameBox_KeyDown" LostKeyboardFocus="LayerNameBox_LostKeyboardFocus"
+                            IsVisibleChanged="LayerNameBox_IsVisibleChanged"
+                            Visibility="{Binding IsRenamingLayer, Converter={StaticResource BoolToVisibility}}" />
+                <ui:Button DockPanel.Dock="Right" Content="Restore defaults" Appearance="Secondary" Margin="8,0,0,0" Command="{Binding RestoreDefaultsCommand}">
+                    <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowReset24" /></ui:Button.Icon>
+                </ui:Button>
+                <ui:Button DockPanel.Dock="Right" Content="Undo" Command="{Binding UndoCommand}">
+                    <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowUndo24" /></ui:Button.Icon>
+                </ui:Button>
+            </DockPanel>
+
+            <!-- The board scales to fit the page width -->
+            <Border Style="{StaticResource Surface}" Padding="28">
+                <Viewbox Stretch="Uniform" MaxHeight="300" StretchDirection="Both">
+                    <ItemsControl ItemsSource="{Binding Keys}" Width="{Binding BoardWidth}" Height="{Binding BoardHeight}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                                <Setter Property="Canvas.Top" Value="{Binding Top}" />
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource KeyCap}" Width="{Binding PixelWidth}" Height="{Binding PixelHeight}"
+                                        ToolTip="{Binding Description}" CommandParameter="{Binding}"
+                                        Command="{Binding DataContext.SelectKeyCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Viewbox>
+            </Border>
+            <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" Margin="4,8,0,0" />
+
+            <!-- Keycode picker -->
+            <Border Style="{StaticResource Surface}" Margin="0,20,0,0" Padding="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="220" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <DockPanel Grid.ColumnSpan="2" Margin="20,16,20,12">
+                        <ui:TextBox DockPanel.Dock="Right" Width="260" PlaceholderText="Search all keys"
+                                    Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                            <ui:TextBox.Icon><ui:SymbolIcon Symbol="Search24" /></ui:TextBox.Icon>
+                        </ui:TextBox>
+                        <ListBox DockPanel.Dock="Right" Style="{StaticResource Segmented}" Margin="0,0,16,0" VerticalAlignment="Center"
+                                 ItemsSource="{Binding KnobActions}" DisplayMemberPath="Name"
+                                 SelectedValuePath="Action" SelectedValue="{Binding KnobAction}"
+                                 Visibility="{Binding IsKnobSelected, Converter={StaticResource BoolToVisibility}}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Assign" Style="{StaticResource Caption}" />
+                            <TextBlock Text="{Binding SelectionTitle}" FontSize="15" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <ListBox Grid.Row="1" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"
+                             Margin="12,0,0,16" Background="Transparent" BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Style="{StaticResource Caption}" Margin="8,0,0,0" />
+                                    <TextBlock Text="{Binding Name}" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                    </ListBox>
+
+                    <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding VisibleKeycodes}" Margin="16,4,20,16" MinHeight="140">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource PickerKey}" ToolTip="{Binding Description}" CommandParameter="{Binding}"
+                                        Command="{Binding DataContext.AssignCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </StackPanel>
+</Page>
